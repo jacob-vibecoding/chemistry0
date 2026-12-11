@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>118 Nguyên Tố Hóa Học - Modern Presentation</title>
+    <!-- Sử dụng Google Font hỗ trợ tiếng Việt mượt mà -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+    <style>
+        /* 
+           FONT STACK AN TOÀN TOÀN CẦU:
+           Ưu tiên Inter, nếu máy không có mạng sẽ tự lùi về Segoe UI (Windows), Arial, Helvetica.
+           Đảm bảo 100% không bao giờ lỗi font tiếng Việt khi chuyển đổi.
+        */
+        :root {
+            --bg-color: #0b0f19;
+            --card-bg: rgba(255, 255, 255, 0.05);
+            --card-border: rgba(255, 255, 255, 0.1);
+            --accent-cyan: #00f2fe;
+            --accent-blue: #4facfe;
+            --accent-purple: #7f00ff;
+            --accent-pink: #ff007f;
+            --accent-gold: #ffb703;
+            --text-main: #ffffff;
+            --text-sub: #a0aec0;
+            --font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: var(--font-family);
+            background-color: #000;
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Container chuẩn tỉ lệ 16:9 của PowerPoint */
+        .deck-container {
+            width: 1366px;
+            height: 768px;
+            position: relative;
+            background: var(--bg-color);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8);
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .slide {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            padding: 60px 80px;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.5s ease, transform 0.5s ease;
+            transform: scale(0.98);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .slide.active {
+            opacity: 1;
+            visibility: visible;
+            transform: scale(1);
+        }
+
+        /* Header Slide */
+        .slide-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--card-border);
+            padding-bottom: 20px;
+        }
+
+        .slide-title {
+            font-size: 2.2rem;
+            font-weight: 700;
+            background: linear-gradient(90deg, var(--accent-cyan), var(--accent-blue));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .slide-tag {
+            font-size: 0.9rem;
+            padding: 6px 16px;
+            border-radius: 20px;
+            background: rgba(0, 242, 254, 0.1);
+            color: var(--accent-cyan);
+            border: 1px solid rgba(0, 242, 254, 0.3);
+            font-weight: 600;
+        }
+
+        /* Content Area */
+        .slide-content {
+            flex: 1;
+            margin-top: 30px;
+            display: grid;
+            gap: 20px;
+        }
+
+        /* Grid layout linh hoạt */
+        .grid-2 { grid-template-columns: 1fr 1fr; }
+        .grid-3 { grid-template-columns: repeat(3, 1fr); }
+        .grid-4 { grid-template-columns: repeat(4, 1fr); }
+
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 12px;
+            padding: 24px;
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+        }
+
+        .card:hover {
+            border-color: var(--accent-cyan);
+            transform: translateY(-4px);
+        }
+
+        .card h3 {
+            font-size: 1.3rem;
+            margin-bottom: 12px;
+            color: var(--accent-cyan);
+        }
+
+        .card p, .card li {
+            color: var(--text-sub);
+            font-size: 1rem;
+            line-height: 1.6;
+        }
+
+        .card ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .card li {
+            margin-bottom: 8px;
+            position: relative;
+            padding-left: 18px;
+        }
+
+        .card li::before {
+            content: "•";
+            color: var(--accent-cyan);
+            font-weight: bold;
+            position: absolute;
+            left: 0;
+        }
+
+        /* Element Badges (Hiển thị nguyên tố) */
+        .element-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 15px;
+        }
+
+        .element-box {
+            width: 70px;
+            height: 70px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--accent-blue);
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            position: relative;
+        }
+
+        .element-box .num {
+            font-size: 0.65rem;
+            position: absolute;
+            top: 4px;
+            left: 6px;
+            color: var(--text-sub);
+        }
+
+        .element-box .sym {
+            font-size: 1.4rem;
+            color: #fff;
+        }
+
+        .element-box .name {
+            font-size: 0.6rem;
+            color: var(--text-sub);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 90%;
+        }
+
+        /* Cover Slide Special */
+        .cover-slide {
+            text-align: center;
+            justify-content: center;
+            align-items: center;
+            background: radial-gradient(circle at center, rgba(127, 0, 255, 0.15) 0%, rgba(11, 15, 25, 1) 70%);
+        }
+
+        .cover-title {
+            font-size: 4rem;
+            font-weight: 900;
+            line-height: 1.1;
+            margin-bottom: 20px;
+            background: linear-gradient(135deg, #ffffff 0%, var(--accent-cyan) 50%, var(--accent-purple) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .cover-subtitle {
+            font-size: 1.5rem;
+            color: var(--text-sub);
+            max-width: 800px;
+            margin-bottom: 40px;
+            font-weight: 300;
+        }
+
+        .cover-badge {
+            background: linear-gradient(90deg, var(--accent-purple), var(--accent-pink));
+            padding: 10px 30px;
+            border-radius: 30px;
+            font-weight: 600;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        /* Footer Navigation controls */
+        .controls {
+            position: absolute;
+            bottom: 20px;
+            right: 40px;
+            display: flex;
+            gap: 12px;
+            z-index: 100;
+        }
+
+        .btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid var(--card-border);
+            color: #fff;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-family: inherit;
+            transition: 0.2s;
+        }
+
+        .btn:hover {
+            background: var(--accent-cyan);
+            color: #000;
+        }
+
+        .slide-counter {
+            position: absolute;
+            bottom: 25px;
+            left: 40px;
+            font-size: 0.85rem;
+            color: var(--text-sub);
+        }
+    </style>
+</head>
+<body>
+
+<div class="deck-container">
+
+    <!-- SLIDE 1: COVER -->
+    <div class="slide cover-slide active">
+        <div class="cover-badge">Báo cáo Hóa Học</div>
+        <h1 class="cover-title">118 NGUYÊN TỐ HÓA HỌC</h1>
+        <p class="cover-subtitle">Khám phá cấu trúc, tính chất và phân loại qua 7 Chu Kỳ trong Bảng tuần hoàn hiện đại</p>
+    </div>
+
+    <!-- SLIDE 2: TỔNG QUAN BẢNG TUẦN HOÀN -->
+    <div class="slide">
+        <div class="slide-header">
+            <h2 class="slide-title">01. Tổng Quan Bảng Tuần Hoàn</h2>
+            <span class="slide-tag">Tổng Quan</span>
+        </div>
+        <div class="slide-content grid-3">
+            <div class="card">
+                <h3>Quy Mô Cấu Trúc</h3>
+                <ul>
+                    <li>Tổng cộng: <b>118 nguyên tố</b> đã công nhận.</li>
+                    <li>Sắp xếp theo chiều tăng dần của <b>Số hiệu nguyên tử (Z)</b>.</li>
+                    <li>Gồm <b>7 Chu kỳ</b> (hàng ngang) và <b>18 Nhóm</b> (cột dọc).</li>
+                </ul>
+            </div>
+            <div class="card">
+                <h3>Nguyên Lý Sắp Xếp</h3>
+                <ul>
+                    <li>Các nguyên tố cùng chu kỳ có cùng **số lớp electron**.</li>
+                    <li>Các nguyên tố cùng nhóm có **cấu hình e lớp ngoài cùng tương tự**, dẫn đến tính chất hóa học giống nhau.</li>
+                </ul>
+            </div>
+            <div class="card">
+                <h3>Phân Loại Chính</h3>
+                <ul>
+                    <li><b>Kim loại:</b> Chiếm đa số (~80%).</li>
+                    <li><b>Phi kim:</b> Nằm phía trên bên phải.</li>
+                    <li><b>Á kim:</b> Dải ranh giới giữa kim loại và phi kim.</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- SLIDE 3: CHU KỲ 1 -->
+    <div class="slide">
+        <div class="slide-header">
+            <h2 class="slide-title">02. Chu Kỳ 1 - Chu Kỳ Siêu Ngắn</h2>
+            <span class="slide-tag">Chu kỳ 1</span>
+        </div>
+        <div class="slide-content grid-2">
+            <div class="card">
+                <h3>Đặc Điểm Chu Kỳ 1</h3>
+                <ul>
+                    <li>Chỉ có duy nhất <b>2 nguyên tố</b>.</li>
+                    <li>Electron chỉ điền vào lớp đầu tiên (Lớp K, tối đa 2e).</li>
+                    <li>Là chu kỳ đơn giản nhất nhưng chứa nguyên tố phổ biến nhất vũ trụ (H).</li>
+                </ul>
+            </div>
+            <div class="card">
+                <h3>Các Nguyên Tố Chu Kỳ 1</h3>
+                <div class="element-grid">
+                    <div class="element-box"><span class="num">1</span><span class="sym">H</span><span class="name">Hydrogen</span></div>
+                    <div class="element-box"><span class="num">2</span><span class="sym">He</span><span class="name">Helium</span></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SLIDE 4: CHU KỲ 2 -->
+    <div class="slide">
+        <div class="slide-header">
+            <h2 class="slide-title">03. Chu Kỳ 2 - Khởi Đầu Nguyên Tố Sống</h2>
+            <span class="slide-tag">Chu kỳ 2</span>
+        </div>
+        <div class="slide-content grid-2">
+            <div class="card">
+                <h3>Cấu Trúc & Đặc Tính</h3>
+                <ul>
+                    <li>Gồm <b>8 nguyên tố</b> (từ Li đến Ne).</li>
+                    <li>Điền electron vào lớp L (gồm phân lớp 2s và 2p).</li>
+                    <li>Chứa các nguyên tố nền tảng cho sự sống: <b>C, N, O</b>.</li>
+                </ul>
+            </div>
+            <div class="card">
+                <h3>Danh Sách Nguyên Tố</h3>
+                <div class="element-grid">
+                    <div class="element-box"><span class="num">3</span><span class="sym">Li</span><span class="name">Lithium</span></div>
+                    <div class="element-box"><span class="num">4</span><span class="sym">Be</span><span class="name">Beryllium</span></div>
+                    <div class="element-box"><span class="num">5</span><span class="sym">B</span><span class="name">Boron</span></div>
+                    <div class="element-box"><span class="num">6</span><span class="sym">C</span><span class="name">Carbon</span></div>
+                    <div class="element-box"><span class="num">7</span><span class="sym">N</span><span class="name">Nitrogen</span></div>
+                    <div class="element-box"><span class="num">8</span><span class="sym">O</span><span class="name">Oxygen</span></div>
+                    <div class="element-box"><span class="num">9</span><span class="sym">F</span><span class="name">Fluorine</span></div>
+                    <div class="element-box"><span class="num">10</span><span class="sym">Ne</span><span class="name">Neon</span></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SLIDE 5: CHU KỲ 3 -->
+    <div class="slide">
+        <div class="slide-header">
+            <h2 class="slide-title">04. Chu Kỳ 3 - Các Nguyên Tố Phổ Biến</h2>
+            <span class="slide-tag">Chu kỳ 3</span>
+        </div>
+        <div class="slide-content grid-2">
+            <div class="card">
+                <h3>Cấu Trúc & Chi Tiết</h3>
+                <ul>
+                    <li>Gồm <b>8 nguyên tố</b> (từ Na đến Ar).</li>
+                    <li>Điền electron vào lớp M (phân lớp 3s và 3p).</li>
+                    <li>Xuất hiện các nguyên tố công nghiệp quan trọng: **Na, Mg, Al, Si, P, S, Cl, Ar**.</li>
+                </ul>
+            </div>
+            <div class="card">
+                <h3>Danh Sách Nguyên Tố</h3>
+                <div class="element-grid">
+                    <div class="element-box"><span class="num">11</span><span class="sym">Na</span><span class="name">Sodium</span></div>
+                    <div class="element-box"><span class="num">12</span><span class="sym">Mg</span><span class="name">Magnesium</span></div>
+                    <div class="element-box"><span class="num">13</span><span class="sym">Al</span><span class="name">Aluminium</span></div>
+                    <div class="element-box"><span class="num">14</span><span class="sym">Si</span><span class="name">Silicon</span></div>
+                    <div class="element-box"><span class="num">15</span><span class="sym">P</span><span class="name">Phosphorus</span></div>
+                    <div class="element-box"><span class="num">16</span><span class="sym">S</span><span class="name">Sulfur</span></div>
+                    <div class="element-box"><span class="num">17</span><span class="sym">Cl</span><span class="name">Chlorine</span></div>
+                    <div class="element-box"><span class="num">18</span><span class="sym">Ar</span><span class="name">Argon</span></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SLIDE 6: CHU KỲ 4 -->
+    <div class="slide">
+        <div class="slide-header">
+            <h2 class="slide-title">05. Chu Kỳ 4 - Kim Loại Chuyển Tiếp Đầu Tiên</h2>
+            <span class="slide-tag">Chu kỳ 4</span>
+        </div>
+        <div class="slide-content grid-2">
+            <div class="card">
+                <h3>Đặc Điểm Chu Kỳ 4</h3>
+                <ul>
+                    <li>Gồm <b>18 nguyên tố</b> (K đến Kr).</li>
+                    <li>Xuất hiện dải **Kim loại chuyển tiếp** đầu tiên (d-block, từ Sc đến Zn).</li>
+                    <li>Bao gồm các kim loại cốt lõi trong xây dựng và sinh học như **Fe, Cu, Zn**.</li>
+                </ul>
+            </div>
+            <div class="card">
+                <h3>Nguyên Tố Tiêu Biểu (18 Nguyên tố)</h3>
+                <div class="element-grid">
+                    <div class="element-box"><span class="num">19</span><span class="sym">K</span><span class="name">Potassium</span></div>
+                    <div class="element-box"><span class="num">20</span><span class="sym">Ca</span><span class="name">Calcium</span></div>
+                    <div class="element-box"><span class="num">26</span><span class="sym">Fe</span><span class="name">Iron</span></div>
+                    <div class="element-box"><span class="num">29</span><span class="sym">Cu</span><span class="name">Copper</span></div>
+                    <div class="element-box"><span class="num">30</span><span class="sym">Zn</span><span class="name">Zinc</span></div>
+                    <div class="element-box"><span class="num">35</span><span class="sym">Br</span><span class="name">Bromine</span></div>
+                    <div class="element-box"><span class="num">36</span><span class="sym">Kr</span><span class="name">Krypton</span></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SLIDE 7: CHU KỲ 5 -->
+    <div class="slide">
+        <div class="slide-header">
+            <h2 class="slide-title">06. Chu Kỳ 5 - Kim Loại Quý & Công Nghệ</h2>
+            <span class="slide-tag">Chu kỳ 5</span>
+        </div>
+        <div class="slide-content grid-2">
+            <div class="card">
+                <h3>Đặc Điểm Chu Kỳ 5</h3>
+                <ul>
+                    <li>Gồm <b>18 nguyên tố</b> (Rb đến Xe).</li>
+                    <li>Chứa nhiều kim loại công nghệ cao, linh kiện điện tử và kim loại quý.</li>
+                    <li>Nguyên tố tiêu biểu: **Ag (Bạc), Sn (Thiếc), I (Iốt), Xe (Xenon)**.</li>
+                </ul>
+            </div>
+            <div class="card">
+                <h3>Nguyên Tố Tiêu Biểu</h3>
+                <div class="element-grid">
+                    <div class="element-box"><span class="num">37</span><span class="sym">Rb</span><span class="name">Rubidium</span></div>
+                    <div class="element-box"><span class="num">47</span><span class="sym">Ag</span><span class="name">Silver</span></div>
+                    <div class="element-box"><span class="num">50</span><span class="sym">Sn</span><span class="name">Tin</span></div>
+                    <div class="element-box"><span class="num">53</span><span class="sym">I</span><span class="name">Iodine</span></div>
+                    <div class="element-box"><span class="num">54</span><span class="sym">Xe</span><span class="name">Xenon</span></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SLIDE 8: CHU KỲ 6 -->
+    <div class="slide">
+        <div class="slide-header">
+            <h2 class="slide-title">07. Chu Kỳ 6 - Sự Xuất Hiện Của Họ Lanthan</h2>
+            <span class="slide-tag">Chu kỳ 6</span>
+        </div>
+        <div class="slide-content grid-2">
+            <div class="card">
+                <h3>Đặc Điểm Chu Kỳ 6</h3>
+                <ul>
+                    <li>Gồm <b>32 nguyên tố</b> (Cs đến Rn).</li>
+                    <li>Bao gồm **14 nguyên tố họ Lanthan** (f-block, xếp hàng riêng ở đáy bảng).</li>
+                    <li>Chứa kim loại nặng và cực kỳ giá trị: **Au (Vàng), Pt (Bạch kim), Hg (Thủy ngân)**.</li>
+                </ul>
+            </div>
+            <div class="card">
+                <h3>Nguyên Tố Tiêu Biểu</h3>
+                <div class="element-grid">
+                    <div class="element-box"><span class="num">55</span><span class="sym">Cs</span><span class="name">Caesium</span></div>
+                    <div class="element-box"><span class="num">78</span><span class="sym">Pt</span><span class="name">Platinum</span></div>
+                    <div class="element-box"><span class="num">79</span><span class="sym">Au</span><span class="name">Gold</span></div>
+                    <div class="element-box"><span class="num">80</span><span class="sym">Hg</span><span class="name">Mercury</span></div>
+                    <div class="element-box"><span class="num">86</span><span class="sym">Rn</span><span class="name">Radon</span></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SLIDE 9: CHU KỲ 7 -->
+    <div class="slide">
+        <div class="slide-header">
+            <h2 class="slide-title">08. Chu Kỳ 7 - Nguyên Tố Siêu Nặng & Phóng Xạ</h2>
+            <span class="slide-tag">Chu kỳ 7</span>
+        </div>
+        <div class="slide-content grid-2">
+            <div class="card">
+                <h3>Đặc Điểm Chu Kỳ 7</h3>
+                <ul>
+                    <li>Gồm <b>32 nguyên tố</b> (Fr đến Og). Completing 118 nguyên tố.</li>
+                    <li>Chứa **Họ Actinide** (nhiều nguyên tố phóng xạ) và các nguyên tố nhân tạo siêu nặng.</li>
+                    <li>Tiêu biểu: **U (Uranium), Pu (Plutonium), Og (Oganesson - Z=118)**.</li>
+                </ul>
+            </div>
+            <div class="card">
+                <h3>Nguyên Tố Tiêu Biểu</h3>
+                <div class="element-grid">
+                    <div class="element-box"><span class="num">87</span><span class="sym">Fr</span><span class="name">Francium</span></div>
+                    <div class="element-box"><span class="num">92</span><span class="sym">U</span><span class="name">Uranium</span></div>
+                    <div class="element-box"><span class="num">94</span><span class="sym">Pu</span><span class="name">Plutonium</span></div>
+                    <div class="element-box"><span class="num">118</span><span class="sym">Og</span><span class="name">Oganesson</span></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SLIDE 10: PHÂN LOẠI - KIM LOẠI KIỀM -->
+    <div class="slide">
+        <div class="slide-header">
+            <h2 class="slide-title">09. Phân Loại: Kim Loại Kiềm (Nhóm IA)</h2>
+            <span class="slide-tag">Nhóm IA</span>
+        </div>
+        <div class="slide-content grid-2">
+            <div class="card">
+                <h3>Đặc Tính Hóa Học</h3>
+                <ul>
+                    <li>Gồm: Li, Na, K, Rb, Cs, Fr.</li>
+                    <li>Có 1 electron ở lớp ngoài cùng ($ns^1$).</li>
+                    <li>Mềm, có ánh kim, độ dẫn điện/nhiệt cao.</li>
+                    <li>Phản ứng mãnh liệt với nước tạo thành dung dịch kiềm và giải phóng $H_2$.</li>
+                </ul>
+            </div>
+            <div class="card">
+                <h3>Ứng Dụng Nổi Bật</h3>
+                <ul>
+                    <li><b>Lithium:</b> Pin Li-ion cho thiết bị điện tử & Xe điện.</li>
+                    <li><b>Sodium & Potassium:</b> Nguyên tố vi lượng thiết yếu duy trì sự sống.</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- SLIDE 11: PHÂN LOẠI - KIM LOẠI KIỀM THỔ -->
+    <div class="slide">
+        <div class="slide-header">
+            <h2 class="slide-title">10. Phân Loại: Kim Loại Kiềm Thổ (Nhóm IIA)</h2>
+            <span class="slide-tag">Nhóm IIA</span>
+        </div>
+        <div class="slide-content grid-2">
+            <div class="card">
+                <h3>Đặc Tính Hóa Học</h3>
+                <ul>
+                    <li>Gồm: Be, Mg, Ca, Sr, Ba, Ra.</li>
+                    <li>Có 2 electron lớp ngoài cùng ($ns^2$).</li>
+                    <li>Cứng hơn kim loại kiềm, nhiệt độ nóng chảy cao hơn.</li>
+                    <li>Khả năng hoạt động hóa học mạnh (tăng dần từ Be đến Ba).</li>
+                </ul>
+            </div>
+            <div class="card">
+                <h3>Ứng Dụng Nổi Bật</h3>
+                <ul>
+                    <li><b>Calcium:</b> Thành phần cấu tạo xương, răng, vôi xây dựng.</li>
+                    <li><b>Magnesium:</b> Hợp kim nhẹ trong công nghiệp hàng không.</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- SLIDE 12: PHÂN LOẠI - KIM LOẠI CHUYỂN TIẾP -->
+    <div class="slide">
+        <div class="slide-header">
+            <h2 class="slide-title">11. Phân Loại: Kim Loại Chuyển Tiếp</h2>
+            <span class="slide-tag">Khối d</span>
+        </div>
+        <div class="slide-content grid-2">
+            <div class="card">
+                <h3>Đặc Tính Chung</h3>
+                <ul>
+                    <li>Nằm ở nhóm IB đến VIIIB (từ chu kỳ 4 đến 7).</li>
+                    <li>Có nhiều trạng thái oxi hóa khác nhau.</li>
+                    <li>Thường tạo ra các hợp chất có màu sắc đặc trưng.</li>
+                    <li>Dẫn điện, dẫn nhiệt tốt, độ bền cơ học cao.</li>
+                </ul>
+            </div>
+            <div class="card">
+                <h3>Nguyên Tố Quan Trọng</h3>
+                <ul>
+                    <li><b>Iron (Fe):</b> Kim loại phổ biến nhất trong kết cấu hạ tầng.</li>
+                    <li><b>Copper (Cu):</b> Dẫn điện hàng đầu cho mạng lưới điện.</li>
+                    <li><b>Gold (Au) & Silver (Ag):</b> Trang sức, tiền tệ, vi mạch điện tử.</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- SLIDE 13: PHÂN LOẠI - HỌ LANTHAN & ACTINIDE -->
+    <div class="slide">
+        <div class="slide-header">
+            <h2 class="slide-title">12. Phân Loại: Họ Lanthan & Actinide</h2>
+            <span class="slide-tag">Khối f</span>
+        </div>
+        <div class="slide-content grid-2">
+            <div class="card">
+                <h3>Họ Lanthan (Nguyên tố 57-71)</h3>
+                <ul>
+                    <li>Còn gọi là các <b>Đất hiếm (Rare Earths)</b>.</li>
+                    <li>Rất quan trọng trong sản xuất nam châm vĩnh cửu, màn hình điện thoại, laser, và công nghệ xanh.</li>
+                </ul>
+            </div>
+            <div class="card">
+                <h3>Họ Actinide (Nguyên tố 89-103)</h3>
+                <ul>
+                    <li>Tất cả đều là nguyên tố <b>phóng xạ</b>.</li>
+                    <li>Chủ yếu là nguyên tố nhân tạo (trừ Uranium, Thorium).</li>
+                    <li>Ứng dụng quan trọng trong năng lượng hạt nhân & y tế.</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- SLIDE 14: PHÂN LOẠI - Á KIM & PHI KIM -->
+    <div class="slide">
+        <div class="slide-header">
+            <h2 class="slide-title">13. Phân Loại: Á Kim & Phi Kim</h2>
+            <span class="slide-tag">Khối p</span>
+        </div>
+        <div class="slide-content grid-2">
+            <div class="card">
+                <h3>Á Kim (Metalloids)</h3>
+                <ul>
+                    <li>Gồm B, Si, Ge, As, Sb, Te.</li>
+                    <li>Mang tính chất trung gian giữa kim loại và phi kim.</li>
+                    <li><b>Silicon (Si) & Germanium (Ge):</b> Chất bán dẫn cốt lõi của ngành vi chip máy tính.</li>
+                </ul>
+            </div>
+            <div class="card">
+                <h3>Phi Kim (Non-metals)</h3>
+                <ul>
+                    <li>Gồm C, N, O, P, S, Se...</li>
+                    <li>Không dẫn điện/nhiệt tốt, độ âm điện cao.</li>
+                    <li>Là thành phần chính cấu tạo nên hợp chất hữu cơ và sự sống.</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- SLIDE 15: PHÂN LOẠI - HALOGEN -->
+    <div class="slide">
+        <div class="slide-header">
+            <h2 class="slide-title">14. Phân Loại: Nhóm Halogen (Nhóm VIIA)</h2>
+            <span class="slide-tag">Nhóm VIIA</span>
+        </div>
+        <div class="slide-content grid-2">
+            <div class="card">
+                <h3>Đặc Tính Hóa Học</h3>
+                <ul>
+                    <li>Gồm: F, Cl, Br, I, At, Ts.</li>
+                    <li>Có 7 electron lớp ngoài cùng ($ns^2 np^5$).</li>
+                    <li>Tính oxi hóa cực kỳ mạnh, dễ nhận 1e để đạt cấu hình bền.</li>
+                    <li>Tạo thành muối khi phản ứng với kim loại.</li>
+                </ul>
+            </div>
+            <div class="card">
+                <h3>Ứng Dụng Thực Tế</h3>
+                <ul>
+                    <li><b>Chlorine (Cl):</b> Khử trùng nước sinh hoạt, sản xuất PVC.</li>
+                    <li><b>Iodine (I):</b> Khử trùng y tế, vi lượng chống bệnh bướu cổ.</li>
+                    <li><b>Fluorine (F):</b> Men răng (Kem đánh răng), Teflon chống dính.</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- SLIDE 16: PHÂN LOẠI - KHÍ HIẾM -->
+    <div class="slide">
+        <div class="slide-header">
+            <h2 class="slide-title">15. Phân Loại: Khí Hiếm (Nhóm VIIIA)</h2>
+            <span class="slide-tag">Nhóm VIIIA</span>
+        </div>
+        <div class="slide-content grid-2">
+            <div class="card">
+                <h3>Đặc Tính Hóa Học</h3>
+                <ul>
+                    <li>Gồm: He, Ne, Ar, Kr, Xe, Rn, Og.</li>
+                    <li>Lớp ngoài cùng trơ bền vững (8e, riêng He là 2e).</li>
+                    <li>Ở điều kiện thường là khí không màu, không mùi, cực kỳ trơ về mặt hóa học.</li>
+                </ul>
+            </div>
+            <div class="card">
+                <h3>Ứng Dụng Thực Tế</h3>
+                <ul>
+                    <li><b>Helium:</b> Bơm khí cầu, làm mát siêu dẫn.</li>
+                    <li><b>Neon & Argon:</b> Đèn màu quảng cáo, môi trường khí trơ cho hàn kim loại.</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- SLIDE 17: QUY LUẬT BIẾN ĐỔI TUẦN HOÀN -->
+    <div class="slide">
+        <div class="slide-header">
+            <h2 class="slide-title">16. Quy Luật Biến Đổi Tính Chất</h2>
+            <span class="slide-tag">Quy luật</span>
+        </div>
+        <div class="slide-content grid-2">
+            <div class="card">
+                <h3>Trong Một Chu Kỳ (Trái → Phải)</h3>
+                <ul>
+                    <li><b>Bán kính nguyên tử:</b> Giảm dần.</li>
+                    <li><b>Độ âm điện:</b> Tăng dần.</li>
+                    <li><b>Tính kim loại:</b> Giảm dần.</li>
+                    <li><b>Tính phi kim:</b> Tăng dần.</li>
+                </ul>
+            </div>
+            <div class="card">
+                <h3>Trong Một Nhóm Vừa (Trên → Dưới)</h3>
+                <ul>
+                    <li><b>Bán kính nguyên tử:</b> Tăng dần.</li>
+                    <li><b>Độ âm điện:</b> Giảm dần.</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- SLIDE 18: KẾT LUẬN & TỔNG KẾT -->
+    <div class="slide cover-slide">
+        <h1 class="cover-title" style="font-size: 3rem;">CẢM ƠN VÌ ĐÃ THEO DÕI!</h1>
+        <p class="cover-subtitle">Bảng tuần hoàn 118 nguyên tố là kiệt tác của hóa học hiện đại, giúp nhân loại hiểu và chinh phục thế giới vật chất.</p>
+        <div class="cover-badge">Hết Báo Cáo</div>
+    </div>
+
+    <!-- Controls -->
+    <div class="slide-counter"><span id="current-slide">1</span> / 18</div>
+    <div class="controls">
+        <button class="btn" onclick="prevSlide()">❮ Trước</button>
+        <button class="btn" onclick="nextSlide()">Sau ❯</button>
+    </div>
+</div>
+
+<script>
+    let current = 0;
+    const slides = document.querySelectorAll('.slide');
+    const counter = document.getElementById('current-slide');
+
+    function showSlide(index) {
+        slides.forEach((slide, i) => {
+            slide.classList.remove('active');
+            if (i === index) {
+                slide.classList.add('active');
+            }
+        });
+        counter.textContent = index + 1;
+    }
+
+    function nextSlide() {
+        current = (current + 1) % slides.length;
+        showSlide(current);
+    }
+
+    function prevSlide() {
+        current = (current - 1 + slides.length) % slides.length;
+        showSlide(current);
+    }
+
+    // Điều khiển bằng phím mũi tên
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight' || e.key === 'Space') nextSlide();
+        if (e.key === 'ArrowLeft') prevSlide();
+    });
+</script>
+</body>
+</html>
